@@ -1,0 +1,11 @@
+FEEDBACK {
+  SCORE: 72;
+  LEVEL: medium;
+  COMMENT {
+    TEXT: "错误项缺少 msg 字段";
+    SUGGESTION: "补齐 line、type、msg 三个字段";
+  }
+  ERRORS [
+    ERROR(line:3, type:logic);
+  ]
+}

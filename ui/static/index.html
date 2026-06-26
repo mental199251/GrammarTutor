@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GrammarTutor · LLM增强编译原理助学平台</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="hero">
+      <div>
+        <p class="eyebrow">编译原理课程综合实验</p>
+        <h1>GrammarTutor</h1>
+        <p>复用 DFA、文法分析与递归下降 Parser，新增 LL(1) 约束生成、教学诊断和 AST 过程性评分。</p>
+      </div>
+      <div class="status-card">
+        <span class="status-dot"></span>
+        <div><strong>统一分析流水线</strong><small>Lexer → Grammar → Parser → AST → LLM</small></div>
+      </div>
+    </header>
+
+    <nav class="nav" aria-label="功能导航">
+      <button data-tab="workspace" class="active">综合工作台</button>
+      <button data-tab="lexer">DFA词法</button>
+      <button data-tab="grammar">文法实验</button>
+      <button data-tab="parser">LL(1)与诊断</button>
+      <button data-tab="llm">LLM增强</button>
+      <button data-tab="ast">AST评分</button>
+    </nav>
+
+    <main>
+      <section class="view active" id="view-workspace">
+        <div class="section-title"><div><span>01</span><h2>一键完整分析</h2></div><p>同一份源代码贯穿词法、语法、AST和语义检查。</p></div>
+        <div class="grid two">
+          <article class="panel">
+            <label for="workspace-source">Mini-C 源代码</label>
+            <textarea id="workspace-source" rows="12"></textarea>
+            <div class="actions">
+              <button id="workspace-run" class="primary">运行完整流水线</button>
+              <button id="workspace-invalid" class="secondary">载入错误案例</button>
+              <button id="workspace-semantic" class="secondary">载入语义错误</button>
+            </div>
+          </article>
+          <article class="panel output-panel">
+            <div class="pipeline" id="pipeline">
+              <span>Lexer</span><i>→</i><span>LL(1)</span><i>→</i><span>Parser</span><i>→</i><span>AST</span><i>→</i><span>Semantic</span>
+            </div>
+            <div id="workspace-summary" class="empty">运行后显示各阶段状态。</div>
+            <pre id="workspace-output"></pre>
+          </article>
+        </div>
+      </section>
+
+      <section class="view" id="view-lexer">
+        <div class="section-title"><div><span>02</span><h2>DFA词法分析</h2></div><p>保留作业五接口，增加行列、Parser终结符映射和状态轨迹。</p></div>
+        <div class="grid two">
+          <article class="panel">
+            <label for="lexer-source">源代码</label>
+            <textarea id="lexer-source" rows="10"></textarea>
+            <button id="lexer-run" class="primary">执行词法分析</button>
+          </article>
+          <article class="panel">
+            <div id="lexer-summary" class="badges"></div>
+            <div class="table-wrap"><table id="lexer-table"></table></div>
+          </article>
+        </div>
+        <article class="panel">
+          <h3>DFA状态轨迹</h3>
+          <pre id="lexer-steps"></pre>
+        </article>
+      </section>
+
+      <section class="view" id="view-grammar">
+        <div class="section-title"><div><span>03</span><h2>文法复用实验</h2></div><p>统一加载旧四元组与新多行文法，支持类型判定、推导、句柄和二义性。</p></div>
+        <div class="grid two">
+          <article class="panel">
+            <label for="grammar-input">文法</label>
+            <textarea id="grammar-input" rows="13"></textarea>
+            <label for="grammar-sentence">句子（Token间以空格分隔）</label>
+            <input id="grammar-sentence" />
+            <label for="grammar-form-input">句型/句子判定输入（允许含非终结符）</label>
+            <input id="grammar-form-input" />
+            <div class="actions">
+              <button id="grammar-run" class="primary">分析文法与句子</button>
+              <button id="grammar-form-run" class="secondary">判定句型/句子</button>
+              <button id="grammar-handle-run" class="secondary">句柄与归约</button>
+              <button id="grammar-ambiguous" class="secondary">经典二义性案例</button>
+            </div>
+          </article>
+          <article class="panel">
+            <div id="grammar-summary" class="badges"></div>
+            <pre id="grammar-output"></pre>
+          </article>
+        </div>
+        <div class="grid two">
+          <article class="panel"><h3>句型/句子判定</h3><pre id="grammar-form-output"></pre></article>
+          <article class="panel"><h3>句柄与最左归约</h3><pre id="grammar-handle-output"></pre></article>
+        </div>
+      </section>
+
+      <section class="view" id="view-parser">
+        <div class="section-title"><div><span>04</span><h2>LL(1)与教学诊断</h2></div><p>自动计算 FIRST/FOLLOW/SELECT、构表、冲突检测，并使用 panic-mode 恢复。</p></div>
+        <div class="grid two">
+          <article class="panel">
+            <label for="parser-grammar">LL(1)文法</label>
+            <textarea id="parser-grammar" rows="9"></textarea>
+            <label for="parser-source">待分析代码</label>
+            <textarea id="parser-source" rows="8"></textarea>
+            <div class="actions">
+              <button id="parser-run" class="primary">预测分析并诊断</button>
+              <button id="parser-grammar-reset" class="secondary">载入Mini-C文法</button>
+            </div>
+          </article>
+          <article class="panel">
+            <div id="parser-summary" class="badges"></div>
+            <div id="diagnosis-card" class="diagnosis empty">未运行。</div>
+          </article>
+        </div>
+        <div class="grid two">
+          <article class="panel"><h3>FIRST / FOLLOW</h3><pre id="sets-output"></pre></article>
+          <article class="panel"><h3>预测分析步骤</h3><pre id="parse-steps"></pre></article>
+        </div>
+        <article class="panel">
+          <h3>LL(1)预测分析表与冲突</h3>
+          <div id="ll1-conflicts" class="badges"></div>
+          <div class="table-wrap"><table id="ll1-table"></table></div>
+        </article>
+      </section>
+
+      <section class="view" id="view-llm">
+        <div class="section-title"><div><span>05</span><h2>LLM增强能力</h2></div><p>展示逐Token文法约束与“Parser检测—自动修复—重新验证”闭环。</p></div>
+        <div class="grid two">
+          <article class="panel">
+            <h3>文法约束生成</h3>
+            <label for="llm-prompt">生成任务</label>
+            <textarea id="llm-prompt" rows="5">为一份结构基本正确但缺少边界测试的代码生成批改反馈。</textarea>
+            <button id="constrained-run" class="primary">执行逐Token约束生成</button>
+            <pre id="constrained-output"></pre>
+          </article>
+          <article class="panel">
+            <h3>LLM格式自动修复</h3>
+            <label for="repair-input">含格式错误的LLM输出</label>
+            <textarea id="repair-input" rows="11">FEEDBACK {
+  SCORE: 80;
+  LEVEL: medium;
+  COMMENT {
+    TEXT: "结构基本正确"
+    SUGGESTION: "补充边界测试";
+  }
+  ERRORS [ ]
+}</textarea>
+            <button id="repair-run" class="primary">解析并自动修复</button>
+            <pre id="repair-output"></pre>
+          </article>
+        </div>
+        <div class="grid two">
+          <article class="panel">
+            <h3>真实/Mock代码批改与Parser入库</h3>
+            <div id="llm-mode" class="badges"></div>
+            <label for="evaluate-source">学生代码</label>
+            <textarea id="evaluate-source" rows="8">int x;
+x = 1 + 2;
+return x;</textarea>
+            <button id="evaluate-run" class="primary">调用LLM批改并解析</button>
+            <pre id="evaluate-output"></pre>
+          </article>
+          <article class="panel">
+            <h3>诊断方式对照</h3>
+            <label for="diagnosis-source">含语法错误代码</label>
+            <textarea id="diagnosis-source" rows="8">int x
+x = 1 + ;
+return x;</textarea>
+            <button id="diagnosis-compare-run" class="primary">原文直送 vs 结构化诊断</button>
+            <pre id="diagnosis-compare-output"></pre>
+          </article>
+        </div>
+        <article class="panel">
+          <div class="panel-title-row">
+            <h3>解析入库记录</h3>
+            <button id="history-refresh" class="secondary compact">刷新</button>
+          </div>
+          <div id="history-list" class="history-list empty">尚未加载历史记录。</div>
+        </article>
+      </section>
+
+      <section class="view" id="view-ast">
+        <div class="section-title"><div><span>06</span><h2>AST相似度评分</h2></div><p>归一化比较学生答案与参考答案，输出树编辑距离、相似度和差异节点。</p></div>
+        <div class="grid two">
+          <article class="panel"><label for="student-source">学生答案</label><textarea id="student-source" rows="10"></textarea></article>
+          <article class="panel"><label for="reference-source">参考答案</label><textarea id="reference-source" rows="10"></textarea></article>
+        </div>
+        <div class="option-row">
+          <label><input id="normalize-identifiers" type="checkbox" /> 归一化变量名</label>
+          <label><input id="normalize-numbers" type="checkbox" /> 归一化数字常量</label>
+        </div>
+        <button id="ast-run" class="primary wide">比较AST</button>
+        <div id="score-card" class="score-card empty">等待评分。</div>
+        <div class="grid two">
+          <article class="panel"><h3>学生AST</h3><div id="student-ast" class="ast-tree"></div></article>
+          <article class="panel"><h3>参考AST</h3><div id="reference-ast" class="ast-tree"></div></article>
+        </div>
+        <article class="panel"><h3>编辑操作</h3><pre id="edit-operations"></pre></article>
+      </section>
+    </main>
+
+    <div id="toast" class="toast" hidden></div>
+    <script src="/app.js" defer></script>
+  </body>
+</html>

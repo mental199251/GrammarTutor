@@ -1,0 +1,17 @@
+[
+  {"id":"T01","category":"correct","kind":"parser","input":"int x; x = 1 + 2 * 3; return x;","expected":{"accepted":true,"error_count":0}},
+  {"id":"T02","category":"lexical-error","kind":"lexer","input":"int@ x;","expected":{"error_count":1}},
+  {"id":"T03","category":"lexical-error","kind":"lexer","input":"float x = 3..14;","expected":{"error_count":1}},
+  {"id":"T04","category":"syntax-error","kind":"parser","input":"int x\nreturn x;","expected":{"accepted":false,"minimum_error_count":1,"first_expected":";"}},
+  {"id":"T05","category":"syntax-error","kind":"parser","input":"int x; x = 1 + ;","expected":{"accepted":false,"minimum_error_count":1}},
+  {"id":"T06","category":"syntax-error","kind":"parser","input":"int x; while (x < 3 { return x; }","expected":{"accepted":false,"minimum_error_count":1}},
+  {"id":"T07","category":"ambiguous","kind":"grammar","grammar":"Vn={E};Vt={id,+,*};P={E->E + E|E * E|id};S=E","input":"id + id * id","expected":{"ambiguous":true,"minimum_tree_count":2}},
+  {"id":"T08","category":"correct","kind":"grammar","grammar":"Vn={S,A,B};Vt={a,b};P={S->AB,A->a,B->b};S=S","input":"a b","expected":{"ambiguous":false,"minimum_tree_count":1}},
+  {"id":"T09","category":"ll1-conflict","kind":"ll1","grammar":"Vn={E};Vt={id,+,*};P={E->E + E|E * E|id};S=E","expected":{"is_ll1":false,"minimum_conflict_count":1}},
+  {"id":"T10","category":"correct","kind":"feedback","input":"FEEDBACK { SCORE: 90; LEVEL: easy; COMMENT { TEXT: \"正确\"; SUGGESTION: \"补充测试\"; } ERRORS [ ] }","expected":{"accepted":true}},
+  {"id":"T11","category":"format-error","kind":"feedback","input":"FEEDBACK { SCORE: 90; LEVEL: impossible; COMMENT { TEXT: \"错误\"; SUGGESTION: \"修复\"; } ERRORS [ ] }","expected":{"accepted":false}},
+  {"id":"T12","category":"semantic-error","kind":"semantic","input":"int x; int x; return x;","expected":{"error_types":["redefinition"]}},
+  {"id":"T13","category":"semantic-error","kind":"semantic","input":"int x; y = 1; return x;","expected":{"error_types":["undeclared-reference"]}},
+  {"id":"T14","category":"ast-similarity","kind":"ast","student":"int x; x = 1 + 2; return x;","reference":"int x; x = 1 + 2; return x;","expected":{"similarity":1.0}},
+  {"id":"T15","category":"ast-similarity","kind":"ast","student":"int x; x = 1 + 2; return x;","reference":"int x; x = 1 * 2; return x;","expected":{"maximum_similarity":0.99}}
+]
