@@ -70,10 +70,15 @@ class GrammarTests(unittest.TestCase):
 
     def test_sentence_and_sentential_form_are_distinguished(self):
         grammar = load_grammar("Vn={S,A,B};Vt={a,b};P={S->AB,A->a,B->b};S=S")
-        self.assertEqual(analyze_form(grammar, ["a", "b"])["kind"], "sentence")
+        sentence = analyze_form(grammar, ["a", "b"])
+        self.assertEqual(sentence["kind"], "sentence")
+        self.assertTrue(sentence["is_sentence"])
+        self.assertTrue(sentence["is_sentential_form"])
         form = analyze_form(grammar, ["A", "B"])
         self.assertTrue(form["accepted"])
         self.assertEqual(form["kind"], "sentential-form")
+        self.assertFalse(form["is_sentence"])
+        self.assertTrue(form["is_sentential_form"])
 
 
 class LexerTests(unittest.TestCase):

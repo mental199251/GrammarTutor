@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GrammarTutor · LLM增强编译原理助学平台</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <span class="brand-mark">GT</span>
+          <div>
+            <strong>GrammarTutor</strong>
+            <small>LLM增强的编译原理学习平台</small>
+          </div>
+        </div>
+
+        <nav class="side-nav" aria-label="功能导航">
+          <button class="nav-link active" data-view="workspace">
+            <span>01</span>
+            <strong>主工作台</strong>
+          </button>
+
+          <p class="nav-section">算法实验室 · 复用整合</p>
+          <button class="nav-link" data-view="lab-lexer">
+            <span>02</span>
+            <strong>词法分析</strong>
+          </button>
+          <button class="nav-link" data-view="lab-grammar">
+            <span>03</span>
+            <strong>文法分析</strong>
+          </button>
+          <button class="nav-link" data-view="lab-parser">
+            <span>04</span>
+            <strong>语法分析</strong>
+          </button>
+          <button class="nav-link" data-view="lab-llm-access">
+            <span>05</span>
+            <strong>AI批改</strong>
+          </button>
+
+          <p class="nav-section">AI创新实验 · 新增能力</p>
+          <button class="nav-link" data-view="ai-constrained">
+            <span>06</span>
+            <strong>约束生成</strong>
+          </button>
+          <button class="nav-link" data-view="ai-diagnosis">
+            <span>07</span>
+            <strong>教学诊断</strong>
+          </button>
+          <button class="nav-link" data-view="ai-ast">
+            <span>08</span>
+            <strong>AST评分</strong>
+          </button>
+          <button class="nav-link" data-view="ai-semantic">
+            <span>09</span>
+            <strong>语义分析</strong>
+          </button>
+        </nav>
+
+        <div class="sidebar-card">
+          <p>作者信息</p>
+          <strong>计算机231</strong>
+          <strong>马言涛</strong>
+          <strong>2023306100712</strong>
+        </div>
+      </aside>
+
+      <div class="app-main">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">编译原理课程综合实验</p>
+            <h1 id="page-title">01 主工作台</h1>
+          </div>
+          <div class="top-actions">
+            <span id="mode-badge" class="mode-badge">LLM: loading</span>
+            <div id="auth-widget" class="auth-widget"></div>
+          </div>
+        </header>
+
+        <main class="content">
+          <section class="view active" id="view-workspace">
+            <div class="view-heading">
+              <div>
+                <span class="view-index">01</span>
+                <h2>主工作台：从源代码到 AI 助学反馈</h2>
+              </div>
+              <p>平台通过词法分析、语法分析、AST构建、语义检查与AI反馈生成，实现诊断、批改和评分。</p>
+            </div>
+
+            <div class="workspace-grid">
+              <article class="card editor-card">
+                <div class="card-title">
+                  <div>
+                    <p class="kicker">Input</p>
+                    <h3>学生代码</h3>
+                  </div>
+                </div>
+                <textarea id="workspace-source" rows="14" spellcheck="false"></textarea>
+                <details class="workspace-reference">
+                  <summary>参考答案</summary>
+                  <textarea id="workspace-reference-source" rows="7" spellcheck="false"></textarea>
+                  <div class="option-row workspace-score-options">
+                    <label><input id="workspace-normalize-identifiers" type="checkbox" /> 忽略变量名差异</label>
+                    <label><input id="workspace-normalize-numbers" type="checkbox" /> 忽略数字值差异</label>
+                  </div>
+                </details>
+                <div class="actions">
+                  <button id="workspace-run" class="primary">运行完整流水线</button>
+                  <button id="workspace-sample" class="secondary">正确案例</button>
+                  <button id="workspace-invalid" class="secondary">载入语法错误</button>
+                  <button id="workspace-semantic" class="secondary">载入语义错误</button>
+                </div>
+              </article>
+
+              <aside class="card tutor-card">
+                <div class="card-title">
+                  <div>
+                    <p class="kicker">Teaching</p>
+                    <h3>智能反馈</h3>
+                  </div>
+                </div>
+                <div id="workspace-tutor" class="tutor-message">
+                  系统将结合语法分析、错误恢复和语义检查结果，生成错误定位、原因说明与修正建议。
+                </div>
+                <div class="feedback-source-panel">
+                  <div class="feedback-source-title">
+                    <p class="kicker">Sources</p>
+                    <h4>反馈来源</h4>
+                  </div>
+                  <div class="feedback-source-grid">
+                    <div>
+                      <span>01</span>
+                      <strong>Parser错误事实</strong>
+                      <p>定位语法错误位置，记录期望Token与同步恢复动作。</p>
+                    </div>
+                    <div>
+                      <span>02</span>
+                      <strong>语义检查结果</strong>
+                      <p>识别变量重定义、未声明引用等语义问题。</p>
+                    </div>
+                    <div>
+                      <span>03</span>
+                      <strong>结构化批改</strong>
+                      <p>调用大模型生成FEEDBACK结果，并通过Parser解析入库。</p>
+                    </div>
+                    <div>
+                      <span>04</span>
+                      <strong>约束生成</strong>
+                      <p>依据LL(1)约束校验大模型输出，提升格式合规率。</p>
+                    </div>
+                  </div>
+                </div>
+              </aside>
+            </div>
+
+            <article class="card">
+              <div class="card-title">
+                <div>
+                  <p class="kicker">Pipeline</p>
+                  <h3>处理流水线</h3>
+                </div>
+              </div>
+              <div class="workspace-flow-block">
+                <div class="flow-label">基础编译链路</div>
+                <div id="workspace-pipeline" class="pipeline-graph base-flow">
+                  <div class="stage pending" data-stage="lexer"><em>01</em><b>Lexer</b><span>DFA词法</span></div>
+                  <i></i>
+                  <div class="stage pending" data-stage="ll1"><em>02</em><b>LL(1)</b><span>FIRST/FOLLOW/表</span></div>
+                  <i></i>
+                  <div class="stage pending" data-stage="parser"><em>03</em><b>Parser</b><span>预测分析/恢复</span></div>
+                  <i></i>
+                  <div class="stage pending" data-stage="ast"><em>04</em><b>AST</b><span>结构化程序</span></div>
+                  <i></i>
+                  <div class="stage pending" data-stage="semantic"><em>05</em><b>Semantic</b><span>符号检查</span></div>
+                  <i></i>
+                  <div class="stage pending" data-stage="llm"><em>06</em><b>LLM</b><span>诊断/反馈</span></div>
+                </div>
+              </div>
+              <div class="workspace-flow-block ai-flow-block">
+                <div class="flow-label">AI 能力分支</div>
+                <p class="flow-note">复用上方 Token、Parser、AST 与语义事实，生成诊断、批改、约束输出和评分结果。</p>
+                <div id="workspace-ai-pipeline" class="pipeline-graph ai-branch-graph">
+                  <div class="stage pending" data-stage="diagnosis"><em>06</em><b>教学诊断</b><span>Parser事实解释</span></div>
+                  <i></i>
+                  <div class="stage pending" data-stage="llm_feedback"><em>04</em><b>LLM批改</b><span>FEEDBACK输出</span></div>
+                  <i></i>
+                  <div class="stage pending" data-stage="constrained"><em>05</em><b>约束生成</b><span>LL(1)约束解析</span></div>
+                  <i></i>
+                  <div class="stage pending" data-stage="ast_score"><em>07</em><b>AST评分</b><span>与答案相似度</span></div>
+                </div>
+              </div>
+            </article>
+
+            <article class="card result-card">
+              <div class="result-tabs" id="workspace-result-tabs">
+                <button class="active" data-result-tab="overview">总览</button>
+                <button data-result-tab="tokens">Token流</button>
+                <button data-result-tab="parser">语法过程</button>
+                <button data-result-tab="ast">AST</button>
+                <button data-result-tab="semantic">语义</button>
+                <button data-result-tab="llm">LLM批改</button>
+                <button data-result-tab="constrained">约束生成</button>
+                <button data-result-tab="score">AST评分</button>
+              </div>
+              <div id="workspace-result" class="result-body empty">点击“运行完整流水线”后显示结构化结果。</div>
+            </article>
+          </section>
+
+          <section class="view" id="view-lab-lexer">
+            <div class="view-heading">
+              <div><span class="view-index">02</span><h2>算法实验室 · DFA词法分析</h2></div>
+              <p>输入源代码后可查看 Token 分类、终结符映射、非法字符定位和 DFA 状态迁移记录。</p>
+            </div>
+
+            <div class="lab-layout">
+              <article class="card editor-card">
+                <div class="card-title"><div><p class="kicker">Lexer Input</p><h3>源代码</h3></div></div>
+                <textarea id="lexer-source" rows="12" spellcheck="false"></textarea>
+                <div class="actions">
+                  <button id="lexer-run" class="primary">执行词法分析</button>
+                  <button id="lexer-sample" class="secondary">正确代码</button>
+                  <button id="lexer-illegal" class="secondary">非法字符</button>
+                  <button id="lexer-float" class="secondary">浮点错误</button>
+                </div>
+              </article>
+
+              <article class="card">
+                <div class="card-title"><div><p class="kicker">Role</p><h3>DFA 模块职责</h3></div></div>
+                <div class="explain-list">
+                  <div><b>输入</b><span>源代码字符序列，包含空白符、标识符、常量、运算符与界符。</span></div>
+                  <div><b>输出</b><span>标准化 Token 序列，包含词素、类别、终结符映射及行列位置。</span></div>
+                  <div><b>异常</b><span>对非法字符或不完整词素进行定位记录，并在结果中标记错误信息。</span></div>
+                </div>
+                <div id="lexer-summary" class="status-strip muted">尚未运行。</div>
+              </article>
+            </div>
+
+            <article class="card">
+              <div class="card-title"><div><p class="kicker">Token Stream</p><h3>词法输出流</h3></div></div>
+              <div id="token-stream" class="token-stream empty">等待生成 Token。</div>
+              <div class="table-wrap"><table id="lexer-table"></table></div>
+            </article>
+
+            <article class="card">
+              <div class="card-title"><div><p class="kicker">DFA Trace</p><h3>状态迁移轨迹</h3></div><span class="chip">前 160 步</span></div>
+              <div id="lexer-steps" class="trace-list empty">等待运行。</div>
+            </article>
+          </section>
+
+          <section class="view" id="view-lab-grammar">
+            <div class="view-heading">
+              <div><span class="view-index">03</span><h2>算法实验室 · 文法分析</h2></div>
+              <p>复用 Chomsky 0–3 型判定、句子/句型判定、推导树与句柄归约，形成统一文法视图。</p>
+            </div>
+
+            <div class="grammar-overview">
+              <article class="card editor-card grammar-source-card">
+                <div class="card-title"><div><p class="kicker">Grammar Input</p><h3>文法输入</h3></div></div>
+                <label for="grammar-input">文法</label>
+                <textarea id="grammar-input" rows="11" spellcheck="false"></textarea>
+                <div class="actions grammar-case-actions">
+                  <button id="grammar-ambiguous" class="secondary">二义性表达式</button>
+                  <button id="grammar-regular" class="secondary">简单正规文法</button>
+                  <button id="grammar-no-derivation" class="secondary">不可推导句子</button>
+                </div>
+              </article>
+
+              <div class="grammar-side-stack">
+                <article class="card">
+                  <div class="card-title"><div><p class="kicker">Classification</p><h3>文法类型与二义性</h3></div></div>
+                  <div id="grammar-summary" class="status-strip muted">尚未运行。</div>
+                </article>
+                <article class="card">
+                  <div class="card-title"><div><p class="kicker">Relation</p><h3>与后续模块关系</h3></div></div>
+                  <div class="dependency-map">
+                    <span>产生式</span><i>→</i><span>FIRST/FOLLOW</span><i>→</i><span>LL(1)表</span><i>→</i><span>约束生成</span>
+                  </div>
+                </article>
+              </div>
+            </div>
+
+            <article class="card grammar-task-shell">
+              <div class="grammar-task-tabs" role="tablist" aria-label="文法任务切换">
+                <button class="active" type="button" data-grammar-task="tree">语法树与推导</button>
+                <button type="button" data-grammar-task="form">句型/句子判定</button>
+                <button type="button" data-grammar-task="handle">句柄与归约</button>
+              </div>
+
+              <section class="grammar-task-panel active" data-grammar-task-panel="tree">
+                <div class="grammar-task-header">
+                  <p class="kicker">Task 1</p>
+                  <h3>语法树与推导</h3>
+                  <p>输入一个终结符句子，生成文本语法树、最左推导和最右推导。</p>
+                </div>
+                <div class="grammar-task-actionbar">
+                  <div class="grammar-task-controls">
+                    <label for="grammar-sentence">句子（Token 间以空格分隔）</label>
+                    <input id="grammar-sentence" />
+                    <button id="grammar-run" class="primary">分析文法与句子</button>
+                  </div>
+                </div>
+                <div class="grammar-task-body">
+                  <div id="grammar-trees" class="tree-gallery empty">等待分析。</div>
+                </div>
+              </section>
+
+              <section class="grammar-task-panel" data-grammar-task-panel="form">
+                <div class="grammar-task-header">
+                  <p class="kicker">Task 2</p>
+                  <h3>句型/句子判定</h3>
+                  <p>输入可含非终结符的符号串，判断它是句型、句子或不可推导。</p>
+                </div>
+                <div class="grammar-task-actionbar">
+                  <div class="grammar-task-controls">
+                    <label for="grammar-form-input">判定输入（允许含非终结符）</label>
+                    <input id="grammar-form-input" />
+                    <button id="grammar-form-run" class="primary">判定句型/句子</button>
+                  </div>
+                </div>
+                <div class="grammar-task-body">
+                  <div id="grammar-form-output" class="structured-output empty">等待判定。</div>
+                </div>
+              </section>
+
+              <section class="grammar-task-panel" data-grammar-task-panel="handle">
+                <div class="grammar-task-header">
+                  <p class="kicker">Task 3</p>
+                  <h3>句柄定位与最左归约</h3>
+                  <p>输入终结符句子，定位每一步句柄，并展示归约到开始符号的过程。</p>
+                </div>
+                <div class="grammar-task-actionbar">
+                  <div class="grammar-task-controls">
+                    <label for="grammar-handle-sentence">归约句子（Token 间以空格分隔）</label>
+                    <input id="grammar-handle-sentence" />
+                    <button id="grammar-handle-run" class="primary">句柄与归约</button>
+                  </div>
+                </div>
+                <div class="grammar-task-body">
+                  <div id="grammar-handle-output" class="structured-output empty">等待分析。</div>
+                </div>
+              </section>
+            </article>
+          </section>
+
+          <section class="view" id="view-lab-parser">
+            <div class="view-heading">
+              <div><span class="view-index">04</span><h2>算法实验室 · LL(1)语法分析</h2></div>
+              <p>复用 FIRST/FOLLOW、预测分析表、冲突检测与 panic-mode 错误恢复，作为 AI 诊断的事实来源。</p>
+            </div>
+
+            <div class="lab-layout wide-left">
+              <article class="card editor-card">
+                <div class="card-title"><div><p class="kicker">Parser Input</p><h3>LL(1)文法与待分析代码</h3></div></div>
+                <label for="parser-grammar">LL(1)文法</label>
+                <textarea id="parser-grammar" rows="9" spellcheck="false"></textarea>
+                <label for="parser-source">待分析代码</label>
+                <textarea id="parser-source" rows="8" spellcheck="false"></textarea>
+                <div class="actions">
+                  <button id="parser-run" class="primary">预测分析并诊断</button>
+                  <button id="parser-valid" class="secondary">正确 Mini-C</button>
+                  <button id="parser-missing-semicolon" class="secondary">缺少分号</button>
+                  <button id="parser-missing-operand" class="secondary">缺少操作数</button>
+                  <button id="parser-conflict" class="secondary">LL(1)冲突文法</button>
+                </div>
+              </article>
+
+              <article class="card">
+                <div class="card-title"><div><p class="kicker">Diagnosis</p><h3>结构化语法诊断</h3></div></div>
+                <div id="parser-summary" class="status-strip muted">尚未运行。</div>
+                <div id="diagnosis-card" class="diagnosis-card empty">等待 Parser 结果。</div>
+              </article>
+            </div>
+
+            <article class="card grammar-task-shell parser-result-shell">
+              <div class="grammar-task-tabs" role="tablist" aria-label="语法分析结果切换">
+                <button class="active" type="button" data-parser-task="sets">FIRST/FOLLOW/SELECT</button>
+                <button type="button" data-parser-task="table">预测表与冲突</button>
+                <button type="button" data-parser-task="trace">预测分析步骤</button>
+                <button type="button" data-parser-task="ast">AST 输出</button>
+              </div>
+
+              <section class="grammar-task-panel active" data-parser-task-panel="sets">
+                <div class="grammar-task-header">
+                  <p class="kicker">Step 1</p>
+                  <h3>FIRST / FOLLOW / SELECT</h3>
+                  <p>根据输入文法计算集合结果，作为构造 LL(1) 预测分析表的基础。</p>
+                </div>
+                <div class="grammar-task-body">
+                  <div id="sets-output" class="set-grid empty">等待计算。</div>
+                </div>
+              </section>
+
+              <section class="grammar-task-panel" data-parser-task-panel="table">
+                <div class="grammar-task-header">
+                  <p class="kicker">Step 2</p>
+                  <h3>预测分析表与冲突</h3>
+                  <p>基于 SELECT 集合填充 LL(1) 表，并高亮 FIRST/FIRST、FIRST/FOLLOW 等冲突单元格。</p>
+                </div>
+                <div class="grammar-task-body">
+                  <div id="ll1-conflicts" class="status-strip muted">尚未构表。</div>
+                  <div class="table-wrap"><table id="ll1-table"></table></div>
+                </div>
+              </section>
+
+              <section class="grammar-task-panel" data-parser-task-panel="trace">
+                <div class="grammar-task-header">
+                  <p class="kicker">Step 3</p>
+                  <h3>预测分析步骤</h3>
+                  <p>展示分析栈、剩余输入、匹配动作、产生式选择与 panic-mode 错误恢复过程。</p>
+                </div>
+                <div class="grammar-task-body">
+                  <div id="parse-steps" class="trace-list empty">等待运行。</div>
+                </div>
+              </section>
+
+              <section class="grammar-task-panel" data-parser-task-panel="ast">
+                <div class="grammar-task-header">
+                  <p class="kicker">Step 4</p>
+                  <h3>递归下降 Parser 生成 AST</h3>
+                  <p>当预测分析通过后，系统调用 Mini-C 递归下降 Parser 构建抽象语法树，供 AST 评分与语义分析复用。</p>
+                </div>
+                <div class="grammar-task-body">
+                  <div id="parser-ast-summary" class="status-strip muted">等待语法分析通过后生成 AST。</div>
+                  <div id="parser-ast-output" class="ast-tree empty">尚未生成 AST。</div>
+                </div>
+              </section>
+            </article>
+          </section>
+
+          <section class="view" id="view-lab-llm-access">
+            <div class="view-heading">
+              <div><span class="view-index">05</span><h2>算法实验室 · LLM接入层</h2></div>
+              <p>沿用大模型 API 调用，要求模型按 FEEDBACK 文法输出结构化答疑/批改结果，并经 Parser 解析入库展示。</p>
+            </div>
+
+            <div class="lab-layout">
+              <article class="card editor-card">
+                <div class="card-title">
+                  <div><p class="kicker">Input</p><h3>输入：学生代码 / 批改请求</h3></div>
+                </div>
+                <textarea id="llm-access-source" rows="13" spellcheck="false"></textarea>
+                <div class="actions">
+                  <button id="llm-access-run" class="primary">调用 LLM 接入层</button>
+                  <button id="llm-access-sample" class="secondary">正确代码</button>
+                  <button id="llm-access-syntax" class="secondary">语法错误代码</button>
+                  <button id="llm-access-semantic" class="secondary">语义风险代码</button>
+                </div>
+              </article>
+
+              <article class="card">
+                <div class="card-title"><div><p class="kicker">Pipeline</p><h3>处理链路</h3></div></div>
+                <p class="card-note">系统要求 LLM 输出符合 FEEDBACK 文法，并由 Parser 校验后入库。</p>
+                <div class="dependency-map vertical">
+                  <span>大模型 API</span>
+                  <i></i>
+                  <span>FEEDBACK 文法输出</span>
+                  <i></i>
+                  <span>Parser 解析</span>
+                  <i></i>
+                  <span>入库展示</span>
+                </div>
+              </article>
+            </div>
+
+            <article class="card">
+              <div class="card-title">
+                <div><p class="kicker">Output</p><h3>输出：结构化答疑/批改结果</h3></div>
+              </div>
+              <div id="llm-access-result" class="llm-access-result empty">等待调用 LLM 接入层。</div>
+            </article>
+
+            <article class="card">
+              <div class="card-title">
+                <div><p class="kicker">Repository</p><h3>最近入库记录</h3></div>
+                <button id="llm-access-refresh" class="secondary compact">刷新记录</button>
+              </div>
+              <div id="llm-access-history" class="history-list empty">尚未加载记录。</div>
+            </article>
+          </section>
+
+          <section class="view" id="view-ai-constrained">
+            <div class="view-heading">
+              <div><span class="view-index">06</span><h2>AI创新实验 · FEEDBACK 文法约束生成</h2></div>
+              <p>04 LLM接入层是对学生代码生成 FEEDBACK 后再解析；本页使用同一份学生代码，但在 LLM 生成 FEEDBACK 的过程中用 LL(1) 表约束候选 Token。</p>
+            </div>
+
+            <div class="lab-layout">
+              <article class="card editor-card">
+                <div class="card-title"><div><p class="kicker">Input</p><h3>输入：学生代码</h3></div></div>
+                <textarea id="llm-prompt" rows="13" spellcheck="false"></textarea>
+                <div class="actions">
+                  <button id="constrained-run" class="primary">执行约束批改</button>
+                  <button id="prompt-review" class="secondary">正确代码</button>
+                  <button id="prompt-syntax" class="secondary">语法错误代码</button>
+                  <button id="prompt-boundary" class="secondary">语义风险代码</button>
+                </div>
+              </article>
+
+              <article class="card">
+                <div class="card-title"><div><p class="kicker">Constraint Flow</p><h3>约束链路</h3></div></div>
+                <div class="dependency-map vertical">
+                  <span>学生代码</span>
+                  <i></i>
+                  <span>LLM候选Token</span>
+                  <i></i>
+                  <span>FEEDBACK LL(1)表</span>
+                  <i></i>
+                  <span>非法Token拒绝</span>
+                  <i></i>
+                  <span>Parser解析</span>
+                </div>
+              </article>
+            </div>
+
+            <article class="card">
+              <div class="card-title"><div><p class="kicker">Output</p><h3>输出：受约束的 FEEDBACK 批改结果</h3></div></div>
+              <div id="constrained-output" class="llm-access-result empty">等待生成。</div>
+            </article>
+
+            <article class="card">
+              <div class="card-title"><div><p class="kicker">Token Trace</p><h3>逐 Token 合法性记录</h3></div></div>
+              <div id="constrained-steps" class="trace-list empty">等待生成。</div>
+            </article>
+          </section>
+
+          <section class="view" id="view-ai-diagnosis">
+            <div class="view-heading">
+              <div><span class="view-index">07</span><h2>AI创新实验 · 语法错误诊断</h2></div>
+              <p>基于 Parser 结构化错误事实生成语法诊断，并与原始代码直送模式进行对照。</p>
+            </div>
+
+            <div class="lab-layout diagnosis-layout">
+              <article class="card editor-card">
+                <div class="card-title"><div><p class="kicker">Input</p><h3>待诊断代码</h3></div></div>
+                <textarea id="diagnosis-source" rows="12" spellcheck="false"></textarea>
+                <div class="actions">
+                  <button id="diagnosis-compare-run" class="primary">运行诊断对照</button>
+                  <button id="diagnosis-semicolon" class="secondary">缺少分号</button>
+                  <button id="diagnosis-operand" class="secondary">缺少操作数</button>
+                  <button id="diagnosis-paren" class="secondary">括号不匹配</button>
+                </div>
+              </article>
+
+              <article class="card">
+                <div class="card-title"><div><p class="kicker">Parser Facts</p><h3>Parser 错误事实</h3></div></div>
+                <div id="diagnosis-parser-facts" class="structured-output empty">等待 Parser 错误。</div>
+              </article>
+            </div>
+
+            <div class="grid two">
+              <article class="card compare-card weak">
+                <div class="card-title"><div><p class="kicker">Raw LLM</p><h3>原始代码直送</h3></div></div>
+                <div id="diagnosis-direct" class="structured-output empty">等待对照。</div>
+              </article>
+              <article class="card compare-card strong">
+                <div class="card-title"><div><p class="kicker">Structured Diagnosis</p><h3>结构化诊断结果</h3></div></div>
+                <div id="diagnosis-structured" class="structured-output empty">等待诊断。</div>
+              </article>
+            </div>
+          </section>
+
+          <section class="view" id="view-ai-ast">
+            <div class="view-heading">
+              <div><span class="view-index">08</span><h2>AI创新实验 · 基于 AST 的相似度评分</h2></div>
+              <p>将学生答案 AST 与参考 AST 对齐比较，输出相似度、编辑距离和差异节点，用作客观题之外的过程性评分。</p>
+            </div>
+
+            <div class="grid two">
+              <article class="card editor-card">
+                <div class="card-title"><div><p class="kicker">Student</p><h3>学生答案</h3></div></div>
+                <textarea id="student-source" rows="12" spellcheck="false"></textarea>
+              </article>
+              <article class="card editor-card">
+                <div class="card-title"><div><p class="kicker">Reference</p><h3>参考答案</h3></div></div>
+                <textarea id="reference-source" rows="12" spellcheck="false"></textarea>
+              </article>
+            </div>
+
+            <article class="card">
+              <div class="option-row ast-controls">
+                <button id="ast-run" class="primary">比较AST</button>
+                <label><input id="normalize-identifiers" type="checkbox" /> 忽略变量名差异</label>
+                <label><input id="normalize-numbers" type="checkbox" /> 忽略数字值差异</label>
+                <button id="ast-identical" class="secondary">完全一致</button>
+                <button id="ast-expression" class="secondary">表达式差异</button>
+                <button id="ast-identifiers" class="secondary">变量名差异</button>
+                <button id="ast-numbers" class="secondary">常量差异</button>
+              </div>
+              <div id="score-card" class="score-card empty">等待评分。</div>
+              <div id="ast-ops-summary" class="status-strip muted">编辑操作将在评分后展示。</div>
+            </article>
+
+            <div class="grid two">
+              <article class="card"><div class="card-title"><div><p class="kicker">Student AST</p><h3>学生AST</h3></div></div><div id="student-ast" class="ast-tree empty">等待生成。</div></article>
+              <article class="card"><div class="card-title"><div><p class="kicker">Reference AST</p><h3>参考AST</h3></div></div><div id="reference-ast" class="ast-tree empty">等待生成。</div></article>
+            </div>
+
+            <article class="card">
+              <div class="card-title"><div><p class="kicker">Edit Script</p><h3>树编辑操作</h3></div></div>
+              <div id="edit-operations" class="trace-list empty">等待比较。</div>
+            </article>
+          </section>
+
+          <section class="view" id="view-ai-semantic">
+            <div class="view-heading">
+              <div><span class="view-index">09</span><h2>AI创新实验 · 语义分析预研接口</h2></div>
+              <p>为下一章符号表和类型检查预留接口，当前至少识别变量重定义与未声明引用两类语义错误。</p>
+            </div>
+
+            <div class="lab-layout">
+              <article class="card editor-card">
+                <div class="card-title"><div><p class="kicker">Semantic Input</p><h3>待检查代码</h3></div></div>
+                <textarea id="semantic-source" rows="13" spellcheck="false"></textarea>
+                <div class="actions">
+                  <button id="semantic-run" class="primary">执行语义检查</button>
+                  <button id="semantic-valid" class="secondary">语义正确</button>
+                  <button id="semantic-redefinition" class="secondary">变量重定义</button>
+                  <button id="semantic-undeclared" class="secondary">未声明引用</button>
+                  <button id="semantic-mixed" class="secondary">混合错误</button>
+                </div>
+              </article>
+              <article class="card">
+                <div class="card-title"><div><p class="kicker">Summary</p><h3>符号检查结果</h3></div></div>
+                <div id="semantic-summary" class="status-strip muted">尚未运行。</div>
+                <div class="dependency-map vertical semantic-flow">
+                  <span>Parser AST</span>
+                  <i></i>
+                  <span>符号定义收集</span>
+                  <i></i>
+                  <span>引用解析</span>
+                  <i></i>
+                  <span>错误定位</span>
+                </div>
+              </article>
+            </div>
+
+            <div class="grid two">
+              <article class="card semantic-result-card"><div class="card-title"><div><p class="kicker">Symbol Table</p><h3>声明符号</h3></div></div><div id="semantic-symbols" class="structured-output empty">等待分析。</div></article>
+              <article class="card semantic-result-card"><div class="card-title"><div><p class="kicker">Errors</p><h3>语义错误</h3></div></div><div id="semantic-errors" class="structured-output empty">等待分析。</div></article>
+            </div>
+
+            <article class="card">
+              <div class="card-title"><div><p class="kicker">AST</p><h3>供语义分析消费的 AST</h3></div></div>
+              <div id="semantic-ast" class="ast-tree empty">等待生成。</div>
+            </article>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <div id="toast" class="toast" hidden></div>
+    <script src="/app.js" defer></script>
+  </body>
+</html>

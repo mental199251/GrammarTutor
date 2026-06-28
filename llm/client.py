@@ -1,11 +1,12 @@
 from __future__ import annotations
 
 import json
-import os
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
 from typing import Any
+
+from . import config
 
 
 @dataclass
@@ -27,15 +28,18 @@ class LLMClient:
         timeout: int | None = None,
         mock: bool | None = None,
     ):
-        self.api_key = api_key if api_key is not None else os.getenv("LLM_API_KEY", "")
-        self.base_url = (base_url or os.getenv("LLM_BASE_URL", "https://api.deepseek.com")).rstrip("/")
-        self.model = model or os.getenv("LLM_MODEL", "deepseek-chat")
-        self.timeout = timeout or int(os.getenv("LLM_TIMEOUT_SECONDS", "60"))
-        self.mock = (
-            mock
-            if mock is not None
-            else os.getenv("LLM_MOCK", "0") == "1" or not self.api_key
+        self.api_key = (
+            api_key if api_key is not None else str(config.LLM_API_KEY).strip()
         )
+        self.base_url = (
+            base_url or str(config.LLM_BASE_URL or "https://api.deepseek.com")
+        ).rstrip("/")
+        self.model = model or str(config.LLM_MODEL or "deepseek-chat")
+        self.timeout = timeout or int(config.LLM_TIMEOUT_SECONDS or 60)
+        # 没有 API Key 时自动进入 Mock，避免演示时直接报鉴权错误。
+        self.mock = bool(mock) if mock is not None else bool(config.LLM_MOCK)
+        if not self.api_key:
+            self.mock = True
 
     def complete(
         self,
@@ -45,9 +49,8 @@ class LLMClient:
     ) -> str:
         if self.mock:
             return self._mock_complete(messages)
-        url = os.getenv(
-            "LLM_CHAT_COMPLETIONS_URL",
-            f"{self.base_url}/v1/chat/completions",
+        url = str(config.LLM_CHAT_COMPLETIONS_URL).strip() or (
+            f"{self.base_url}/v1/chat/completions"
         )
         payload = json.dumps(
             {

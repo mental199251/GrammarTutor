@@ -135,7 +135,7 @@ def main() -> None:
         cases = cases[: args.limit]
     client = LLMClient(mock=args.mode == "mock")
     if args.mode == "real" and client.mock:
-        raise SystemExit("真实实验需要设置 LLM_API_KEY 并确保 LLM_MOCK=0")
+        raise SystemExit("真实实验需要在 llm/config.py 中填写 LLM_API_KEY，并确保 LLM_MOCK=False")
 
     grammar = load_grammar(FEEDBACK_GRAMMAR)
     records = [

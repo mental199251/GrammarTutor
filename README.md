@@ -31,25 +31,25 @@ http://127.0.0.1:8000
 
 ## LLM配置
 
-```bash
-cp .env.example .env
-```
-
-当前实现读取环境变量，不会自动解析 `.env` 文件。可在启动前执行：
-
-```bash
-export LLM_API_KEY="你的API Key"
-export LLM_BASE_URL="https://api.deepseek.com"
-export LLM_MODEL="deepseek-chat"
-export LLM_MOCK=0
-./start.sh
-```
-
-OpenAI-compatible接口默认路径为：
+本项目采用代码内持久化配置，直接编辑：
 
 ```text
-${LLM_BASE_URL}/v1/chat/completions
+llm/config.py
 ```
+
+示例：
+
+```python
+LLM_MOCK = False
+LLM_API_KEY = "你的API Key"
+LLM_BASE_URL = "https://api.deepseek.com"
+LLM_MODEL = "deepseek-chat"
+LLM_TIMEOUT_SECONDS = 60
+LLM_CHAT_COMPLETIONS_URL = ""
+```
+
+OpenAI-compatible接口默认路径为 `{LLM_BASE_URL}/v1/chat/completions`。如果供应商路径不同，可在
+`LLM_CHAT_COMPLETIONS_URL` 中填写完整地址。配置完成后执行 `./start.sh` 即可。
 
 ## 主要页面
 
@@ -69,9 +69,7 @@ README和实验结果中不会将两者混为一谈。
 以下作业五接口继续保留：
 
 ```text
-GET  /api/quick
 GET  /api/grammar/demo
-POST /api/ask
 POST /api/classify
 POST /api/lexer
 POST /api/dfa_lexer
@@ -83,6 +81,10 @@ POST /api/grammar/form
 新增接口：
 
 ```text
+GET  /api/auth/me
+POST /api/auth/register
+POST /api/auth/login
+POST /api/auth/logout
 POST /api/ll1/analyze
 POST /api/parser/analyze
 POST /api/full-analysis
@@ -94,6 +96,8 @@ POST /api/llm/repair
 POST /api/diagnosis/compare
 GET  /api/history
 ```
+
+除 `/api/auth/*` 与 `/api/presets` 外，分析类接口需要登录后的会话 Cookie。
 
 ## 文法格式
 
@@ -128,12 +132,16 @@ python3 experiments/run_constraints.py --mode mock
 python3 experiments/run_diagnosis.py --mode mock
 ```
 
-正式对照实验需要配置真实API，然后运行：
+正式对照实验需要先在 `llm/config.py` 中填写真实 API，并确认：
+
+```python
+LLM_MOCK = False
+LLM_API_KEY = "你的API Key"
+```
+
+然后运行：
 
 ```bash
-export LLM_API_KEY="你的API Key"
-export LLM_MOCK=0
-
 python3 experiments/run_constraints.py \
   --mode real \
   --limit 30 \

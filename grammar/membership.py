@@ -20,15 +20,20 @@ def analyze_form(
         return {
             "accepted": False,
             "kind": "invalid",
+            "is_sentential_form": False,
+            "is_sentence": False,
             "reason": "含未声明符号：" + ", ".join(sorted(unknown)),
             "derivation": [],
         }
 
     if all(symbol in grammar.terminals for symbol in symbols):
         trees = EarleyParser(grammar).parse(symbols, max_trees=1)
+        accepted = bool(trees)
         return {
-            "accepted": bool(trees),
+            "accepted": accepted,
             "kind": "sentence",
+            "is_sentential_form": accepted,
+            "is_sentence": accepted,
             "reason": "可由开始符号推导且只含终结符" if trees else "不能由该文法推导",
             "derivation": [],
         }
@@ -43,6 +48,8 @@ def analyze_form(
             return {
                 "accepted": True,
                 "kind": "sentential-form",
+                "is_sentential_form": True,
+                "is_sentence": False,
                 "reason": "该符号串可由开始符号经过有限步推导得到",
                 "derivation": forms,
                 "production_ids": production_ids,
@@ -70,6 +77,8 @@ def analyze_form(
     return {
         "accepted": False,
         "kind": "sentential-form",
+        "is_sentential_form": False,
+        "is_sentence": False,
         "reason": f"在{max_steps}步、{max_states}个状态的搜索范围内未找到推导",
         "derivation": [],
     }
